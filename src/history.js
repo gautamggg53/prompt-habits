@@ -29,7 +29,8 @@ const SECRET = new RegExp(
     /\bwhsec_[\w-]{16,}/,
     /\bGOCSPX-[\w-]{16,}/,
     /https:\/\/hooks\.slack\.com\/services\/[A-Za-z0-9]+\/[A-Za-z0-9]+\/[A-Za-z0-9]+/,
-    /\b[\w-]*(?:password|passwd|secret|token|api[_ -]?key|şifre|parola)[\w-]*\s*[:=]\s*\S+/,
+    // No \b in front: it doesn't see ş as a letter, so it would miss "şifre". Endings may be Turkish too (parolası).
+    /(?:password|passwd|secret|token|api[_ -]?key|ş[iİ]fre|parola)[\wçğıöşüİ-]*\s*[:=]\s*\S+/,
   ]
     .map((pattern) => pattern.source)
     .join('|'),
