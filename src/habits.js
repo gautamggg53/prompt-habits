@@ -36,6 +36,8 @@ const VARIABLES = [
   ['date', /(?<![\p{L}\p{N}])\d{4}-\d{2}-\d{2}(?![\p{L}\p{N}])/gu],
   // Clock times, with one or two hour digits. A colon after a word stays notation.
   ['time', /(?<![\p{L}\p{N}:])(?:[01]?\d|2[0-3]):[0-5]\d(?![\p{L}\p{N}:])/gu],
+  // Match a whole UUID before its hex groups become commits or numbers.
+  ['uuid', /(?<![\p{L}\p{M}\p{N}_])[a-fA-F0-9]{8}(?:-[a-fA-F0-9]{4}){3}-[a-fA-F0-9]{12}(?![\p{L}\p{M}\p{N}_])/gu],
   // A Git object name is 7–40 hex characters, with at least one digit and one letter a–f.
   ['commit', /(?<![\p{L}\p{M}\p{N}_])(?=[a-fA-F0-9]{0,39}\d)(?=[a-fA-F0-9]*[a-fA-F])[a-fA-F0-9]{7,40}(?![\p{L}\p{M}\p{N}_])/gu],
   // Decimals and comma-grouped thousands count as one number.
@@ -54,6 +56,7 @@ function makeTemplate(text, escapeBraces) {
   let template = text.trim();
   if (escapeBraces) template = template.replace(/[{}]/g, (brace) => brace.repeat(2));
   for (const [name, pattern] of VARIABLES) {
+    if (name === 'uuid' && !template.includes('-')) continue;
     // Most prompts contain no candidate hash; avoid an additional replacement pass for them.
     if (name === 'commit' && !/[a-fA-F0-9]{7}/.test(template)) continue;
     // Skip literal braces and what an earlier pattern already replaced.
@@ -62,7 +65,7 @@ function makeTemplate(text, escapeBraces) {
     );
   }
   const seen = {};
-  return template.replace(/\{\{|\}\}|\{(url|text|email|path|ip|version|date|time|commit|number)\}/g, (whole, name) => {
+  return template.replace(/\{\{|\}\}|\{(url|text|email|path|ip|version|date|time|uuid|commit|number)\}/g, (whole, name) => {
     if (name === undefined) return whole;
     seen[name] = (seen[name] ?? 0) + 1;
     return seen[name] === 1 ? `{${name}}` : `{${name}${seen[name]}}`;
