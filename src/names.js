@@ -7,6 +7,10 @@ export function toName(text, taken = new Set(), id) {
     .replace(/(\p{Script=Latin})\p{M}+/gu, '$1')
     .normalize('NFC')
     .toLowerCase()
+    .replace(/ß/g, 'ss')
+    .replace(/ø/g, 'o')
+    .replace(/ł/g, 'l')
+    .replace(/æ/g, 'ae')
     .match(/[\p{L}\p{N}][\p{L}\p{N}\p{M}]*/gu);
   const slug = words?.slice(0, 5).join('-') ?? 'prompt';
   const base = [...slug].slice(0, 48).join('');
